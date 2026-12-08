@@ -55,9 +55,8 @@ public class MessageHandler
         // TODO: This is a classic switch-on-type scenario
         // Which pattern matching construct would be best here?
 
-        if (message.GetType() == typeof(TextMessage))
+        if (message is TextMessage textMsg)
         {
-            TextMessage textMsg = (TextMessage)message;
             Console.Write($"Text from {textMsg.Sender}: \"{textMsg.Content}\"");
 
             // TODO: What pattern matching pattern could help here?
@@ -74,9 +73,8 @@ public class MessageHandler
                 Console.WriteLine(" [Long]");
             }
         }
-        else if (message.GetType() == typeof(ImageMessage))
+        else if (message is ImageMessage imgMsg)
         {
-            ImageMessage imgMsg = (ImageMessage)message;
             Console.Write($"Image from {imgMsg.Sender}: {imgMsg.ImageUrl} ({imgMsg.Width}x{imgMsg.Height})");
 
             // TODO: Size classification could use relational and logical patterns
@@ -94,9 +92,8 @@ public class MessageHandler
                 Console.WriteLine(" [High Resolution]");
             }
         }
-        else if (message.GetType() == typeof(VideoMessage))
+        else if (message is VideoMessage videoMsg)
         {
-            VideoMessage videoMsg = (VideoMessage)message;
             Console.Write($"Video from {videoMsg.Sender}: {videoMsg.VideoUrl} ({videoMsg.DurationSeconds}s)");
 
             // TODO: Duration checking is a good candidate for relational patterns
@@ -113,9 +110,8 @@ public class MessageHandler
                 Console.WriteLine(" [Long Video]");
             }
         }
-        else if (message.GetType() == typeof(AudioMessage))
+        else if (message is AudioMessage audioMsg)
         {
-            AudioMessage audioMsg = (AudioMessage)message;
             Console.Write($"Audio from {audioMsg.Sender}: {audioMsg.AudioUrl} ({audioMsg.DurationSeconds}s)");
 
             // TODO: This classification logic could use pattern matching
@@ -132,9 +128,8 @@ public class MessageHandler
                 Console.WriteLine(" [Audio Recording]");
             }
         }
-        else if (message.GetType() == typeof(FileMessage))
+        else if (message is FileMessage fileMsg)
         {
-            FileMessage fileMsg = (FileMessage)message;
             Console.Write($"File from {fileMsg.Sender}: {fileMsg.FileName} ({FormatFileSize(fileMsg.FileSizeBytes)})");
 
             // TODO: File size ranges could use relational patterns

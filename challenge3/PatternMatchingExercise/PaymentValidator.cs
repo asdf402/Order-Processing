@@ -56,9 +56,8 @@ public class PaymentValidator
 
         // TODO: This type checking is repetitive and can be simplified with pattern matching
 
-        if (payment.GetType() == typeof(CreditCardPayment))
+        if (payment is CreditCardPayment creditCard)
         {
-            CreditCardPayment creditCard = (CreditCardPayment)payment;
             paymentType = "Credit Card";
 
             // TODO: These validation checks could use property patterns
@@ -99,9 +98,8 @@ public class PaymentValidator
                 isValid = true;
             }
         }
-        else if (payment.GetType() == typeof(DebitCardPayment))
+        else if (payment is DebitCardPayment debitCard)
         {
-            DebitCardPayment debitCard = (DebitCardPayment)payment;
             paymentType = "Debit Card";
 
             if (string.IsNullOrEmpty(debitCard.CardNumber))
@@ -140,9 +138,8 @@ public class PaymentValidator
                 isValid = true;
             }
         }
-        else if (payment.GetType() == typeof(PayPalPayment))
+        else if (payment is PayPalPayment paypal)
         {
-            PayPalPayment paypal = (PayPalPayment)payment;
             paymentType = "PayPal";
 
             // TODO: Email validation could use property patterns with logical operators
@@ -167,9 +164,8 @@ public class PaymentValidator
                 isValid = true;
             }
         }
-        else if (payment.GetType() == typeof(BankTransferPayment))
+        else if (payment is BankTransferPayment bankTransfer)
         {
-            BankTransferPayment bankTransfer = (BankTransferPayment)payment;
             paymentType = "Bank Transfer";
 
             if (string.IsNullOrEmpty(bankTransfer.AccountNumber))
@@ -193,9 +189,8 @@ public class PaymentValidator
                 isValid = true;
             }
         }
-        else if (payment.GetType() == typeof(CashPayment))
+        else if (payment is CashPayment cash)
         {
-            CashPayment cash = (CashPayment)payment;
             paymentType = "Cash";
 
             // TODO: These comparisons could use relational patterns

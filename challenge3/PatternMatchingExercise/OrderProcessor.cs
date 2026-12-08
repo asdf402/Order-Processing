@@ -50,27 +50,23 @@ public class OrderProcessor
         // TODO: This chain of type checks is a perfect candidate for pattern matching
         // Look for opportunities to use switch expressions with type patterns
 
-        if (order.GetType() == typeof(StandardOrder))
+        if (order is StandardOrder standardOrder)
         {
-            StandardOrder standardOrder = (StandardOrder)order;
             decimal fee = CalculateStandardFee(standardOrder);
             Console.WriteLine($"Standard Order {standardOrder.OrderId} for {standardOrder.CustomerName}: ${standardOrder.Amount:F2} (Fee: ${fee:F2})");
         }
-        else if (order.GetType() == typeof(ExpressOrder))
+        else if (order is ExpressOrder expressOrder)
         {
-            ExpressOrder expressOrder = (ExpressOrder)order;
             decimal fee = CalculateExpressFee(expressOrder);
             Console.WriteLine($"Express Order {expressOrder.OrderId} for {expressOrder.CustomerName}: ${expressOrder.Amount:F2} (Fee: ${fee:F2}, Delivery: {expressOrder.DeliveryTime:g})");
         }
-        else if (order.GetType() == typeof(BulkOrder))
+        else if (order is BulkOrder bulkOrder)
         {
-            BulkOrder bulkOrder = (BulkOrder)order;
             decimal fee = CalculateBulkFee(bulkOrder);
             Console.WriteLine($"Bulk Order {bulkOrder.OrderId} for {bulkOrder.CompanyName}: ${bulkOrder.Amount:F2} (Fee: ${fee:F2}, Qty: {bulkOrder.Quantity})");
         }
-        else if (order.GetType() == typeof(InternationalOrder))
+        else if (order is InternationalOrder intlOrder)
         {
-            InternationalOrder intlOrder = (InternationalOrder)order;
             decimal fee = CalculateInternationalFee(intlOrder);
             Console.WriteLine($"International Order {intlOrder.OrderId} for {intlOrder.CustomerName} ({intlOrder.Country}): ${intlOrder.Amount:F2} (Fee: ${fee:F2})");
         }
