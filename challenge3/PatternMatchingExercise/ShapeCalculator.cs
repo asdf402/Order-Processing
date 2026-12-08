@@ -45,36 +45,19 @@ public class ShapeCalculator
 
     private void CalculateAndPrintArea(Shape shape)
     {
-        double area = 0.0;
-        string shapeType = string.Empty;
-
         // TODO: This is a classic scenario for switch expressions with type patterns
         // The repetitive type checking and casting can be eliminated
 
-        if (shape is Circle circle)
+        (double area, string shapeType) = shape switch
         {
-            area = Math.PI * circle.Radius * circle.Radius;
-            shapeType = "Circle";
-        }
-        else if (shape is Rectangle)
-        {
-            Rectangle rectangle = (Rectangle)shape;
-            area = rectangle.Width * rectangle.Height;
-            shapeType = "Rectangle";
-        }
-        else if (shape is Triangle)
-        {
-            Triangle triangle = (Triangle)shape;
-            area = 0.5 * triangle.Base * triangle.Height;
-            shapeType = "Triangle";
-        }
-        else if (shape is Square)
-        {
-            Square square = (Square)shape;
-            area = square.Side * square.Side;
-            shapeType = "Square";
-        }
-        else
+            Circle circle => (Math.PI * circle.Radius * circle.Radius, "Circle"),
+            Rectangle rectangle => (rectangle.Width * rectangle.Height, "Rectangle"),
+            Triangle triangle => (0.5 * triangle.Base * triangle.Height, "Triangle"),
+            Square square => (square.Side * square.Side, "Square"),
+            _ => (0.0, string.Empty)
+        };
+
+        if (area is 0.0 && string.IsNullOrEmpty(shapeType))
         {
             Console.WriteLine($"Unknown shape type: {shape.Name}");
             return;

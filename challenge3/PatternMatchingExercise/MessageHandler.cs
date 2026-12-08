@@ -54,6 +54,7 @@ public class MessageHandler
     {
         // TODO: This is a classic switch-on-type scenario
         // Which pattern matching construct would be best here?
+        // use type pattern instead of .GetType() == typeof()
 
         if (message is TextMessage textMsg)
         {

@@ -50,30 +50,26 @@ public class OrderProcessor
         // TODO: This chain of type checks is a perfect candidate for pattern matching
         // Look for opportunities to use switch expressions with type patterns
 
-        if (order is StandardOrder standardOrder)
+        Console.WriteLine(order switch
         {
-            decimal fee = CalculateStandardFee(standardOrder);
-            Console.WriteLine($"Standard Order {standardOrder.OrderId} for {standardOrder.CustomerName}: ${standardOrder.Amount:F2} (Fee: ${fee:F2})");
-        }
-        else if (order is ExpressOrder expressOrder)
-        {
-            decimal fee = CalculateExpressFee(expressOrder);
-            Console.WriteLine($"Express Order {expressOrder.OrderId} for {expressOrder.CustomerName}: ${expressOrder.Amount:F2} (Fee: ${fee:F2}, Delivery: {expressOrder.DeliveryTime:g})");
-        }
-        else if (order is BulkOrder bulkOrder)
-        {
-            decimal fee = CalculateBulkFee(bulkOrder);
-            Console.WriteLine($"Bulk Order {bulkOrder.OrderId} for {bulkOrder.CompanyName}: ${bulkOrder.Amount:F2} (Fee: ${fee:F2}, Qty: {bulkOrder.Quantity})");
-        }
-        else if (order is InternationalOrder intlOrder)
-        {
-            decimal fee = CalculateInternationalFee(intlOrder);
-            Console.WriteLine($"International Order {intlOrder.OrderId} for {intlOrder.CustomerName} ({intlOrder.Country}): ${intlOrder.Amount:F2} (Fee: ${fee:F2})");
-        }
-        else
-        {
-            Console.WriteLine($"Unknown order type for {order.OrderId}");
-        }
+            StandardOrder standardOrder =>
+                $"Standard Order {standardOrder.OrderId} for {standardOrder.CustomerName}:" +
+                $"${standardOrder.Amount:F2} (Fee: ${CalculateStandardFee(standardOrder):F2})",
+
+            ExpressOrder expressOrder =>
+                $"Express Order {expressOrder.OrderId} for {expressOrder.CustomerName}:" +
+                $"${expressOrder.Amount:F2} (Fee: ${CalculateExpressFee(expressOrder):F2}, Delivery: {expressOrder.DeliveryTime:g})",
+
+            BulkOrder bulkOrder =>
+                $"Bulk Order {bulkOrder.OrderId} for {bulkOrder.CompanyName}:" +
+                $"${bulkOrder.Amount:F2} (Fee: ${CalculateBulkFee(bulkOrder):F2}, Qty: {bulkOrder.Quantity})",
+
+            InternationalOrder intlOrder =>
+                $"International Order {intlOrder.OrderId} for {intlOrder.CustomerName} ({intlOrder.Country}):" +
+                $"${intlOrder.Amount:F2} (Fee: ${CalculateInternationalFee(intlOrder):F2})",
+
+            _ => $"Unknown order type for {order.OrderId}"
+        });
     }
 
     // TODO: Consider using pattern matching to simplify the conditional logic
@@ -138,21 +134,13 @@ public class OrderProcessor
 
     private decimal CalculateInternationalFee(InternationalOrder order)
     {
-        decimal baseFee = 20.00m;
-
-        // TODO: This country-based logic could use constant patterns in a switch expression
-        if (order.Country == "Canada" || order.Country == "Mexico")
+        decimal baseFee = order.Country switch
         {
-            baseFee = 10.00m;
-        }
-        else if (order.Country == "UK" || order.Country == "Germany" || order.Country == "France")
-        {
-            baseFee = 15.00m;
-        }
-        else if (order.Country == "Australia" || order.Country == "Japan")
-        {
-            baseFee = 25.00m;
-        }
+            "Canada" or "Mexico" => 10.00m,
+            "UK" or "Germany" or "France" => 15.00m,
+            "Australia" or "Japan" => 25.00m,
+            _ => 20.00m
+        };
 
         return baseFee + order.CustomsFee;
     }
