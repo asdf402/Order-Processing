@@ -52,131 +52,70 @@ public class MessageHandler
 
     private void HandleMessage(Message message)
     {
-        // TODO: This is a classic switch-on-type scenario
         // Which pattern matching construct would be best here?
-
-        if (message.GetType() == typeof(TextMessage))
+        // use type pattern instead of .GetType() == typeof(), also use relational patterns with switch expressions
+        Console.WriteLine(message switch
         {
-            TextMessage textMsg = (TextMessage)message;
-            Console.Write($"Text from {textMsg.Sender}: \"{textMsg.Content}\"");
+            TextMessage textMsg =>
+                // What pattern matching pattern could help here?
+                // use relational patterns
+                $"Text from {textMsg.Sender}: \"{textMsg.Content}\"" +
+                textMsg.Content.Length switch
+                {
+                    < 20 => " [Short]",
+                    < 100 => " [Medium]",
+                    >= 100 => " [Long]"
+                },
 
-            // TODO: What pattern matching pattern could help here?
-            if (textMsg.Content.Length < 20)
-            {
-                Console.WriteLine(" [Short]");
-            }
-            else if (textMsg.Content.Length >= 20 && textMsg.Content.Length < 100)
-            {
-                Console.WriteLine(" [Medium]");
-            }
-            else if (textMsg.Content.Length >= 100)
-            {
-                Console.WriteLine(" [Long]");
-            }
-        }
-        else if (message.GetType() == typeof(ImageMessage))
-        {
-            ImageMessage imgMsg = (ImageMessage)message;
-            Console.Write($"Image from {imgMsg.Sender}: {imgMsg.ImageUrl} ({imgMsg.Width}x{imgMsg.Height})");
+            ImageMessage imgMsg =>
+                $"Image from {imgMsg.Sender}: {imgMsg.ImageUrl} ({imgMsg.Width}x{imgMsg.Height})" +
+                (imgMsg.Width * imgMsg.Height) switch
+                {
+                    < 100000 => " [Thumbnail]",
+                    < 1000000 => " [Standard]",
+                    >= 1000000 => " [High Resolution]"
+                },
 
-            // TODO: Size classification could use relational and logical patterns
-            int pixels = imgMsg.Width * imgMsg.Height;
-            if (pixels < 100000)
-            {
-                Console.WriteLine(" [Thumbnail]");
-            }
-            else if (pixels >= 100000 && pixels < 1000000)
-            {
-                Console.WriteLine(" [Standard]");
-            }
-            else if (pixels >= 1000000)
-            {
-                Console.WriteLine(" [High Resolution]");
-            }
-        }
-        else if (message.GetType() == typeof(VideoMessage))
-        {
-            VideoMessage videoMsg = (VideoMessage)message;
-            Console.Write($"Video from {videoMsg.Sender}: {videoMsg.VideoUrl} ({videoMsg.DurationSeconds}s)");
+            VideoMessage videoMsg =>
+                $"Video from {videoMsg.Sender}: {videoMsg.VideoUrl} ({videoMsg.DurationSeconds}s)" +
+                videoMsg.DurationSeconds switch
+                {
+                    < 30 => " [Clip]",
+                    < 300 => " [Short Video]",
+                    >= 300 => " [Long Video]"
+                },
 
-            // TODO: Duration checking is a good candidate for relational patterns
-            if (videoMsg.DurationSeconds < 30)
-            {
-                Console.WriteLine(" [Clip]");
-            }
-            else if (videoMsg.DurationSeconds >= 30 && videoMsg.DurationSeconds < 300)
-            {
-                Console.WriteLine(" [Short Video]");
-            }
-            else if (videoMsg.DurationSeconds >= 300)
-            {
-                Console.WriteLine(" [Long Video]");
-            }
-        }
-        else if (message.GetType() == typeof(AudioMessage))
-        {
-            AudioMessage audioMsg = (AudioMessage)message;
-            Console.Write($"Audio from {audioMsg.Sender}: {audioMsg.AudioUrl} ({audioMsg.DurationSeconds}s)");
+            AudioMessage audioMsg =>
+                $"Audio from {audioMsg.Sender}: {audioMsg.AudioUrl} ({audioMsg.DurationSeconds}s)" +
+                audioMsg.DurationSeconds switch
+                {
+                    < 10 => " [Sound Bite]",
+                    < 60 => " [Voice Message]",
+                    >= 60 => " [Audio Recording]"
+                },
 
-            // TODO: This classification logic could use pattern matching
-            if (audioMsg.DurationSeconds < 10)
-            {
-                Console.WriteLine(" [Sound Bite]");
-            }
-            else if (audioMsg.DurationSeconds >= 10 && audioMsg.DurationSeconds < 60)
-            {
-                Console.WriteLine(" [Voice Message]");
-            }
-            else if (audioMsg.DurationSeconds >= 60)
-            {
-                Console.WriteLine(" [Audio Recording]");
-            }
-        }
-        else if (message.GetType() == typeof(FileMessage))
-        {
-            FileMessage fileMsg = (FileMessage)message;
-            Console.Write($"File from {fileMsg.Sender}: {fileMsg.FileName} ({FormatFileSize(fileMsg.FileSizeBytes)})");
+            FileMessage fileMsg =>
+                $"File from {fileMsg.Sender}: {fileMsg.FileName} ({FormatFileSize(fileMsg.FileSizeBytes)})" +
+                fileMsg.FileSizeBytes switch
+                {
+                    < 1024 * 1024 => " [Small File]",
+                    < 10 * 1024 * 1024 => " [Medium File]",
+                    >= 10 * 1024 * 1024 => " [Large File]"
+                },
 
-            // TODO: File size ranges could use relational patterns
-            if (fileMsg.FileSizeBytes < 1024 * 1024)
-            {
-                Console.WriteLine(" [Small File]");
-            }
-            else if (fileMsg.FileSizeBytes >= 1024 * 1024 && fileMsg.FileSizeBytes < 10 * 1024 * 1024)
-            {
-                Console.WriteLine(" [Medium File]");
-            }
-            else if (fileMsg.FileSizeBytes >= 10 * 1024 * 1024)
-            {
-                Console.WriteLine(" [Large File]");
-            }
-        }
-        else
-        {
-            Console.WriteLine($"Unknown message type from {message.Sender}");
-        }
+            _ => $"Unknown message type from {message.Sender}"
+        });
     }
 
     private string FormatFileSize(long bytes)
     {
-        // TODO: These ranges could be expressed more elegantly with pattern matching
-        if (bytes < 1024)
+        return bytes switch
         {
-            return $"{bytes} bytes";
-        }
-        else if (bytes >= 1024 && bytes < 1024 * 1024)
-        {
-            return $"{bytes / 1024.0:F2} KB";
-        }
-        else if (bytes >= 1024 * 1024 && bytes < 1024 * 1024 * 1024)
-        {
-            return $"{bytes / (1024.0 * 1024.0):F2} MB";
-        }
-        else if (bytes >= 1024 * 1024 * 1024)
-        {
-            return $"{bytes / (1024.0 * 1024.0 * 1024.0):F2} GB";
-        }
-        return $"{bytes} bytes";
+            < 1024 => $"{bytes} bytes",
+            < 1024 * 1024 => $"{bytes / 1024.0:F2} KB",
+            < 1024 * 1024 * 1024 => $"{bytes / (1024.0 * 1024.0):F2} MB",
+            >= 1024 * 1024 * 1024 => $"{bytes / (1024.0 * 1024.0 * 1024.0):F2} GB",
+        };
     }
 
     private List<Message> GetSampleMessages()

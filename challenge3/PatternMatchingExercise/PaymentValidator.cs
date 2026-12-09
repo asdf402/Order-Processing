@@ -35,6 +35,12 @@ public class CashPayment : PaymentMethod
     public decimal TenderedAmount { get; set; }
 }
 
+public class ApplePayPayment : PaymentMethod
+{
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}
+
 public class PaymentValidator
 {
     public void ValidatePayments()
@@ -43,7 +49,6 @@ public class PaymentValidator
 
         foreach (PaymentMethod payment in payments)
         {
-            // TODO: Consider using type patterns with property patterns for validation
             ValidatePayment(payment);
         }
     }
@@ -55,173 +60,84 @@ public class PaymentValidator
         string message = string.Empty;
 
         // TODO: This type checking is repetitive and can be simplified with pattern matching
-
-        if (payment.GetType() == typeof(CreditCardPayment))
+        (paymentType, (message, isValid)) = payment switch
         {
-            CreditCardPayment creditCard = (CreditCardPayment)payment;
-            paymentType = "Credit Card";
+            CreditCardPayment creditCard =>
+                ("Credit Card",
+                creditCard switch
+                {
+                    { CardNumber: null or "" } => ("Invalid: Card number is required", false),
+                    { CardNumber.Length: not 16 } => ("Invalid: Card number must be 16 digits", false),
+                    { CVV: null or "" } => ("Invalid: CVV is required", false),
+                    { CVV.Length: not 3 } => ("Invalid: CVV must be 3 digits", false),
+                    { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
+                    { Amount: > 10_000 } => ("Invalid: Amount exceeds credit card limit", false),
+                    _ => ("Valid", true)
+                }),
 
-            // TODO: These validation checks could use property patterns
-            // Consider combining type and property patterns
-            if (string.IsNullOrEmpty(creditCard.CardNumber))
-            {
-                message = "Invalid: Card number is required";
-                isValid = false;
-            }
-            else if (creditCard.CardNumber.Length != 16)
-            {
-                message = "Invalid: Card number must be 16 digits";
-                isValid = false;
-            }
-            else if (string.IsNullOrEmpty(creditCard.CVV))
-            {
-                message = "Invalid: CVV is required";
-                isValid = false;
-            }
-            else if (creditCard.CVV.Length != 3)
-            {
-                message = "Invalid: CVV must be 3 digits";
-                isValid = false;
-            }
-            else if (creditCard.Amount <= 0)
-            {
-                message = "Invalid: Amount must be positive";
-                isValid = false;
-            }
-            else if (creditCard.Amount > 10000)
-            {
-                message = "Invalid: Amount exceeds credit card limit";
-                isValid = false;
-            }
-            else
-            {
-                message = "Valid";
-                isValid = true;
-            }
-        }
-        else if (payment.GetType() == typeof(DebitCardPayment))
-        {
-            DebitCardPayment debitCard = (DebitCardPayment)payment;
-            paymentType = "Debit Card";
+            DebitCardPayment debitCard =>
+                ("Debit Card",
+                debitCard switch
+                {
+                    { CardNumber: null or "" } => ("Invalid: Card number is required", false),
+                    { CardNumber.Length: not 16 } => ("Invalid: Card number must be 16 digits", false),
+                    { PIN: null or "" } => ("Invalid: PIN is required", false),
+                    { PIN.Length: not 4 } => ("Invalid: PIN must be 4 digits", false),
+                    { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
+                    { Amount: > 5_000 } => ("Invalid: Amount exceeds daily debit limit", false),
+                    _ => ("Valid", true)
+                }),
 
-            if (string.IsNullOrEmpty(debitCard.CardNumber))
-            {
-                message = "Invalid: Card number is required";
-                isValid = false;
-            }
-            else if (debitCard.CardNumber.Length != 16)
-            {
-                message = "Invalid: Card number must be 16 digits";
-                isValid = false;
-            }
-            else if (string.IsNullOrEmpty(debitCard.PIN))
-            {
-                message = "Invalid: PIN is required";
-                isValid = false;
-            }
-            else if (debitCard.PIN.Length != 4)
-            {
-                message = "Invalid: PIN must be 4 digits";
-                isValid = false;
-            }
-            else if (debitCard.Amount <= 0)
-            {
-                message = "Invalid: Amount must be positive";
-                isValid = false;
-            }
-            else if (debitCard.Amount > 5000)
-            {
-                message = "Invalid: Amount exceeds daily debit limit";
-                isValid = false;
-            }
-            else
-            {
-                message = "Valid";
-                isValid = true;
-            }
-        }
-        else if (payment.GetType() == typeof(PayPalPayment))
-        {
-            PayPalPayment paypal = (PayPalPayment)payment;
-            paymentType = "PayPal";
+            PayPalPayment paypal =>
+                ("PayPal",
+                paypal switch
+                {
+                    { Email: null or "" } => ("Invalid: Email is required", false),
+                    { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
+                    _ when !paypal.Email.Contains('@') => ("Invalid: Invalid email format", false),
+                    _ => ("Valid", true)
+                }),
 
-            // TODO: Email validation could use property patterns with logical operators
-            if (string.IsNullOrEmpty(paypal.Email))
-            {
-                message = "Invalid: Email is required";
-                isValid = false;
-            }
-            else if (!paypal.Email.Contains("@"))
-            {
-                message = "Invalid: Invalid email format";
-                isValid = false;
-            }
-            else if (paypal.Amount <= 0)
-            {
-                message = "Invalid: Amount must be positive";
-                isValid = false;
-            }
-            else
-            {
-                message = "Valid";
-                isValid = true;
-            }
-        }
-        else if (payment.GetType() == typeof(BankTransferPayment))
-        {
-            BankTransferPayment bankTransfer = (BankTransferPayment)payment;
-            paymentType = "Bank Transfer";
+            BankTransferPayment bankTransfer =>
+                ("Bank Transfer",
+                bankTransfer switch
+                {
+                    { AccountNumber: null or "" } => ("Invalid: Account number is required", false),
+                    { RoutingNumber: null or "" } => ("Invalid: Routing number is required", false),
+                    { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
+                    _ => ("Valid", true)
+                }),
 
-            if (string.IsNullOrEmpty(bankTransfer.AccountNumber))
-            {
-                message = "Invalid: Account number is required";
-                isValid = false;
-            }
-            else if (string.IsNullOrEmpty(bankTransfer.RoutingNumber))
-            {
-                message = "Invalid: Routing number is required";
-                isValid = false;
-            }
-            else if (bankTransfer.Amount <= 0)
-            {
-                message = "Invalid: Amount must be positive";
-                isValid = false;
-            }
-            else
-            {
-                message = "Valid";
-                isValid = true;
-            }
-        }
-        else if (payment.GetType() == typeof(CashPayment))
-        {
-            CashPayment cash = (CashPayment)payment;
-            paymentType = "Cash";
+            CashPayment cash =>
+                ("Cash",
+                cash switch
+                {
+                    { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
+                    _ when cash.TenderedAmount < cash.Amount =>
+                        ($"Invalid: Insufficient cash (need ${cash.Amount - cash.TenderedAmount:F2} more)",
+                        false),
+                    _ => ((cash.TenderedAmount - cash.Amount) > 0 ?
+                        $"Valid (Change: ${(cash.TenderedAmount - cash.Amount):F2})" :
+                        "Valid (Exact amount)", true)
+                }),
 
-            // TODO: These comparisons could use relational patterns
-            if (cash.Amount <= 0)
-            {
-                message = "Invalid: Amount must be positive";
-                isValid = false;
-            }
-            else if (cash.TenderedAmount < cash.Amount)
-            {
-                message = $"Invalid: Insufficient cash (need ${cash.Amount - cash.TenderedAmount:F2} more)";
-                isValid = false;
-            }
-            else
-            {
-                decimal change = cash.TenderedAmount - cash.Amount;
-                message = change > 0 ? $"Valid (Change: ${change:F2})" : "Valid (Exact amount)";
-                isValid = true;
-            }
-        }
-        else
-        {
-            paymentType = "Unknown";
-            message = "Invalid: Unknown payment type";
-            isValid = false;
-        }
+
+            ApplePayPayment applePay =>
+                ("ApplePay",
+                applePay switch
+                {
+                    { Email: null or "" } => ("Invalid: Email is required", false),
+                    { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
+                    { Password: null or "" } => ("Invalid: Password is required", false),
+                    _ when !applePay.Email.Contains('@') => ("Invalid: Invalid email format", false),
+                    _ => ("Valid", true)
+                }),
+
+            _ =>
+                ("Unknown",
+                ("Invalid: Unknown payment type",
+                false))
+        };
 
         string status = isValid ? "✓" : "✗";
         Console.WriteLine($"{status} {paymentType} (${payment.Amount:F2}): {message}");
