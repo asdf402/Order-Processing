@@ -1,0 +1,15 @@
+1. Readability: How does pattern matching improve code readability?
+by reducing repetitive type checks, explicit casts, and nested if-else statements. It allows multiple conditions and property checks to be expressed in a more concise and declarative way. Instead of describing how a value should be checked, pattern matching describes what conditions the value must satisfy. This makes the code easier to understand, follow, and maintain.
+
+2. Maintainability: How would adding a new order type or shape be easier with pattern matching?
+Its like adding another case to the existing switch expression. This keeps the code more structured, readable and easier to extend. Additionally the compiler can detect unreachable patterns and warn about incomplete switch expressions, helping to prevent potential errors when modifying the code.
+
+3. Performance: Are there any performance implications of pattern matching vs. traditional approaches?
+Pattern matching can be faster when performing multiple related checks, especially when checking several properties of an object. This is because the compiler may optimize the generated code by eliminating redundant checks and property accesses. However, the performance difference depends on the specific scenario, and pattern matching is not necessarily faster than traditional approaches.
+
+4. Type Safety: How does pattern matching improve type safety compared to explicit casting?
+By combining type checking and variable assignment into a single operation. The variable is only assigned if the object is compatible with the specified type, including derived types. This prevents InvalidCastException without requiring a separate type check. Additionally, property patterns provide implicit null checks, reducing the risk of NullReferenceException.
+
+5. Modern C#: What other modern C# features complement pattern matching?
+Tuples and deconstruction: Allow multiple values to be returned and assigned from a single switch expression.
+Records: Provide immutable-friendly data structures that work well with property and positional 
