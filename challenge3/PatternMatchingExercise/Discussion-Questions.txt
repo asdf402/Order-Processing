@@ -7,6 +7,9 @@ Its like adding another case to the existing switch expression. This keeps the c
 3. Performance: Are there any performance implications of pattern matching vs. traditional approaches?
 Pattern matching can be faster when performing multiple related checks, especially when checking several properties of an object. This is because the compiler may optimize the generated code by eliminating redundant checks and property accesses. However, the performance difference depends on the specific scenario, and pattern matching is not necessarily faster than traditional approaches.
 
+The benchmark results showed that the traditional if-else implementation was faster than the pattern matching implementation in several scenarios.
+However, the absolute performance differences were only a few nanoseconds per validation. Therefore, the improvements in readability, maintainability, and type safety may outweigh the minor performance disadvantages.
+
 4. Type Safety: How does pattern matching improve type safety compared to explicit casting?
 By combining type checking and variable assignment into a single operation. The variable is only assigned if the object is compatible with the specified type, including derived types. This prevents InvalidCastException without requiring a separate type check. Additionally, property patterns provide implicit null checks, reducing the risk of NullReferenceException.
 

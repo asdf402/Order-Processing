@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../OrderProcessingBenchmark/OrderProcessingBenchmark.csproj" Id="cc4cf7d3-baad-41fe-8f40-e8d633843a4f" />
   <Project Path="OrderProcessing.csproj" />
 </Solution>
