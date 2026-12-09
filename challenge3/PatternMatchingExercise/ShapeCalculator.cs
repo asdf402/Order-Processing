@@ -45,9 +45,6 @@ public class ShapeCalculator
 
     private void CalculateAndPrintArea(Shape shape)
     {
-        // TODO: This is a classic scenario for switch expressions with type patterns
-        // The repetitive type checking and casting can be eliminated
-
         (double area, string shapeType) = shape switch
         {
             Circle circle => (Math.PI * circle.Radius * circle.Radius, "Circle"),
@@ -65,23 +62,14 @@ public class ShapeCalculator
 
         Console.WriteLine($"{shapeType} '{shape.Name}': Area = {area:F2}");
 
-        // TODO: Instead of if-else chains, consider using pattern matching with relational operators
-        if (area < 10)
+        Console.WriteLine(area switch
         {
-            Console.WriteLine("  Classification: Small");
-        }
-        else if (area >= 10 && area < 50)
-        {
-            Console.WriteLine("  Classification: Medium");
-        }
-        else if (area >= 50 && area < 100)
-        {
-            Console.WriteLine("  Classification: Large");
-        }
-        else if (area >= 100)
-        {
-            Console.WriteLine("  Classification: Extra Large");
-        }
+            < 10 => "  Classification: Small",
+            >= 10 and < 50 => "  Classification: Medium",
+            >= 50 and < 100 => "  Classification: Large",
+            >= 100 => "  Classification: Extra Large",
+            double.NaN => throw new ArgumentException()
+        });
     }
 
     private List<Shape> GetSampleShapes()

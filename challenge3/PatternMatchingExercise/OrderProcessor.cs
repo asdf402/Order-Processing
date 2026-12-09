@@ -47,9 +47,6 @@ public class OrderProcessor
 
     private void ProcessOrder(Order order)
     {
-        // TODO: This chain of type checks is a perfect candidate for pattern matching
-        // Look for opportunities to use switch expressions with type patterns
-
         Console.WriteLine(order switch
         {
             StandardOrder standardOrder =>
@@ -72,64 +69,38 @@ public class OrderProcessor
         });
     }
 
-    // TODO: Consider using pattern matching to simplify the conditional logic
-
     private decimal CalculateStandardFee(StandardOrder order)
     {
-        // Complex conditional logic without pattern matching
-        if (order.Amount < 50)
+        return order.Amount switch
         {
-            return 5.00m;
-        }
-        else if (order.Amount >= 50 && order.Amount < 100)
-        {
-            return 3.00m;
-        }
-        else if (order.Amount >= 100)
-        {
-            return 0.00m; // Free shipping for orders over $100
-        }
-        return 0.00m;
+            < 50 => 5.00m,
+            >= 50 and < 100 => 3.00m,
+            >= 100 => 0.00m
+        };
     }
 
     private decimal CalculateExpressFee(ExpressOrder order)
     {
         decimal baseFee = 15.00m;
-
-        // TODO: This time-based logic could use relational patterns
         TimeSpan timeUntilDelivery = order.DeliveryTime - DateTime.Now;
-        if (timeUntilDelivery.TotalHours < 4)
-        {
-            baseFee += 10.00m; // Rush fee
-        }
-        else if (timeUntilDelivery.TotalHours >= 4 && timeUntilDelivery.TotalHours < 24)
-        {
-            baseFee += 5.00m;
-        }
 
-        return baseFee;
+        return timeUntilDelivery.TotalHours switch
+        {
+            < 4 => baseFee += 10.00m,
+            >= 4 and < 24 => baseFee += 5.00m,
+            _ => baseFee
+        };
     }
 
     private decimal CalculateBulkFee(BulkOrder order)
     {
-        // TODO: This quantity-based logic is a good candidate for relational patterns
-        if (order.Quantity < 10)
+        return order.Quantity switch
         {
-            return order.Amount * 0.05m;
-        }
-        else if (order.Quantity >= 10 && order.Quantity < 50)
-        {
-            return order.Amount * 0.03m;
-        }
-        else if (order.Quantity >= 50 && order.Quantity < 100)
-        {
-            return order.Amount * 0.02m;
-        }
-        else if (order.Quantity >= 100)
-        {
-            return order.Amount * 0.01m;
-        }
-        return 0.00m;
+            < 10 => order.Amount * 0.05m,
+            >= 10 and < 50 => order.Amount * 0.03m,
+            >= 50 and < 100 => order.Amount * 0.02m,
+            >= 100 => order.Amount * 0.01m,
+        };
     }
 
     private decimal CalculateInternationalFee(InternationalOrder order)
