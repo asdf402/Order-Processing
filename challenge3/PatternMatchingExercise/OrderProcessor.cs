@@ -32,6 +32,13 @@ public class InternationalOrder : Order
     public decimal CustomsFee { get; set; }
 }
 
+public class SuperFastOrder : Order
+{
+    public string CustomerName { get; set; } = string.Empty;
+    public DateTime DeliveryTime { get; set; }
+    public decimal CustomsFee { get; set; }
+}
+
 public class OrderProcessor
 {
     public void ProcessOrders()
@@ -65,8 +72,28 @@ public class OrderProcessor
                 $"International Order {intlOrder.OrderId} for {intlOrder.CustomerName} ({intlOrder.Country}):" +
                 $"${intlOrder.Amount:F2} (Fee: ${CalculateInternationalFee(intlOrder):F2})",
 
+            SuperFastOrder superFastOrder =>
+                $"Super Fast Order {superFastOrder.OrderId} for {superFastOrder.CustomerName}:" +
+                $"${superFastOrder.Amount:F2} (Fee: ${CalculateSuperFastFee(superFastOrder):F2}, Delivery: {superFastOrder.DeliveryTime:g})",
+
             _ => $"Unknown order type for {order.OrderId}"
         });
+    }
+
+    private decimal CalculateSuperFastFee(SuperFastOrder order)
+    {
+        TimeSpan timeUntilDelivery = order.DeliveryTime - DateTime.Now;
+
+        return timeUntilDelivery.TotalHours switch
+        {
+            <= 0 => 1_000.00m,
+            < 1 => 50.00m,
+            < 3 => 15.00m,
+            < 6 => 9.00m,
+            < 12 => 7.00m,
+            < 24 => 5.00m,
+            _ => 10.00m
+        };
     }
 
     private decimal CalculateStandardFee(StandardOrder order)
@@ -127,7 +154,9 @@ public class OrderProcessor
             new BulkOrder { OrderId = "B001", CompanyName = "TechCorp Inc", Amount = 5000.00m, Quantity = 75 },
             new BulkOrder { OrderId = "B002", CompanyName = "Retail Plus", Amount = 15000.00m, Quantity = 150 },
             new InternationalOrder { OrderId = "I001", CustomerName = "Emma Davis", Amount = 299.99m, Country = "Canada", CustomsFee = 15.00m },
-            new InternationalOrder { OrderId = "I002", CustomerName = "Frank Wilson", Amount = 450.00m, Country = "Japan", CustomsFee = 45.00m }
+            new InternationalOrder { OrderId = "I002", CustomerName = "Frank Wilson", Amount = 450.00m, Country = "Japan", CustomsFee = 45.00m },
+            new SuperFastOrder { OrderId = "SF001", CustomerName = "Helmut Flao", Amount = 149.00m, DeliveryTime = DateTime.Now.AddHours(48) },
+            new SuperFastOrder { OrderId = "SF002", CustomerName = "Gertrude Bauer", Amount = 299.00m, DeliveryTime = DateTime.Now.AddHours(0) }
         ];
     }
 }

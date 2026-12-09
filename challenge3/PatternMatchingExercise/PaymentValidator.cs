@@ -37,6 +37,12 @@ public class CashPayment : PaymentMethod
     public decimal TenderedAmount { get; set; }
 }
 
+public class ApplePayPayment : PaymentMethod
+{
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}
+
 public class PaymentValidator
 {
     public void ValidatePayments()
@@ -115,6 +121,18 @@ public class PaymentValidator
                     _ => ((cash.TenderedAmount - cash.Amount) > 0 ?
                         $"Valid (Change: ${(cash.TenderedAmount - cash.Amount):F2})" :
                         "Valid (Exact amount)", true)
+                }),
+
+
+            ApplePayPayment applePay =>
+                ("ApplePay",
+                applePay switch
+                {
+                    { Email: null or "" } => ("Invalid: Email is required", false),
+                    { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
+                    { Password: null or "" } => ("Invalid: Password is required", false),
+                    _ when !applePay.Email.Contains('@') => ("Invalid: Invalid email format", false),
+                    _ => ("Valid", true)
                 }),
 
             _ =>
