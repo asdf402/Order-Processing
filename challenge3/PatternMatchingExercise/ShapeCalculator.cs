@@ -37,8 +37,6 @@ public class ShapeCalculator
 
         foreach (Shape shape in shapes)
         {
-            // TODO: This type checking pattern is verbose - pattern matching would help!
-            // Consider using type patterns with switch expressions
             CalculateAndPrintArea(shape);
         }
     }
@@ -65,8 +63,8 @@ public class ShapeCalculator
         Console.WriteLine(area switch
         {
             < 10 => "  Classification: Small",
-            >= 10 and < 50 => "  Classification: Medium",
-            >= 50 and < 100 => "  Classification: Large",
+            < 50 => "  Classification: Medium",
+            < 100 => "  Classification: Large",
             >= 100 => "  Classification: Extra Large",
             double.NaN => throw new ArgumentException()
         });

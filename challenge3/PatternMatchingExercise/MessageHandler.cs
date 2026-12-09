@@ -63,7 +63,7 @@ public class MessageHandler
                 textMsg.Content.Length switch
                 {
                     < 20 => " [Short]",
-                    >= 20 and < 100 => " [Medium]",
+                    < 100 => " [Medium]",
                     >= 100 => " [Long]"
                 },
 
@@ -72,7 +72,7 @@ public class MessageHandler
                 (imgMsg.Width * imgMsg.Height) switch
                 {
                     < 100000 => " [Thumbnail]",
-                    >= 100000 and < 1000000 => " [Standard]",
+                    < 1000000 => " [Standard]",
                     >= 1000000 => " [High Resolution]"
                 },
 
@@ -81,7 +81,7 @@ public class MessageHandler
                 videoMsg.DurationSeconds switch
                 {
                     < 30 => " [Clip]",
-                    >= 30 and < 300 => " [Short Video]",
+                    < 300 => " [Short Video]",
                     >= 300 => " [Long Video]"
                 },
 
@@ -90,7 +90,7 @@ public class MessageHandler
                 audioMsg.DurationSeconds switch
                 {
                     < 10 => " [Sound Bite]",
-                    >= 10 and < 60 => " [Voice Message]",
+                    < 60 => " [Voice Message]",
                     >= 60 => " [Audio Recording]"
                 },
 
@@ -99,7 +99,7 @@ public class MessageHandler
                 fileMsg.FileSizeBytes switch
                 {
                     < 1024 * 1024 => " [Small File]",
-                    >= 1024 * 1024 and < 10 * 1024 * 1024 => " [Medium File]",
+                    < 10 * 1024 * 1024 => " [Medium File]",
                     >= 10 * 1024 * 1024 => " [Large File]"
                 },
 
@@ -112,8 +112,8 @@ public class MessageHandler
         return bytes switch
         {
             < 1024 => $"{bytes} bytes",
-            >= 1024 and < 1024 * 1024 => $"{bytes / 1024.0:F2} KB",
-            >= 1024 * 1024 and < 1024 * 1024 * 1024 => $"{bytes / (1024.0 * 1024.0):F2} MB",
+            < 1024 * 1024 => $"{bytes / 1024.0:F2} KB",
+            < 1024 * 1024 * 1024 => $"{bytes / (1024.0 * 1024.0):F2} MB",
             >= 1024 * 1024 * 1024 => $"{bytes / (1024.0 * 1024.0 * 1024.0):F2} GB",
         };
     }

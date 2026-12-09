@@ -74,7 +74,7 @@ public class OrderProcessor
         return order.Amount switch
         {
             < 50 => 5.00m,
-            >= 50 and < 100 => 3.00m,
+            < 100 => 3.00m,
             >= 100 => 0.00m
         };
     }
@@ -87,7 +87,7 @@ public class OrderProcessor
         return timeUntilDelivery.TotalHours switch
         {
             < 4 => baseFee += 10.00m,
-            >= 4 and < 24 => baseFee += 5.00m,
+            < 24 => baseFee += 5.00m,
             _ => baseFee
         };
     }
@@ -97,8 +97,8 @@ public class OrderProcessor
         return order.Quantity switch
         {
             < 10 => order.Amount * 0.05m,
-            >= 10 and < 50 => order.Amount * 0.03m,
-            >= 50 and < 100 => order.Amount * 0.02m,
+            < 50 => order.Amount * 0.03m,
+            < 100 => order.Amount * 0.02m,
             >= 100 => order.Amount * 0.01m,
         };
     }
