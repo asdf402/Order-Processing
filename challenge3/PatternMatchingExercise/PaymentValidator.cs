@@ -59,8 +59,8 @@ public class PaymentValidator
         (paymentType, (message, isValid)) = payment switch
         {
             CreditCardPayment creditCard =>
-                (paymentType = "Credit Card",
-                (message, isValid) = creditCard switch
+                ("Credit Card",
+                creditCard switch
                 {
                     { CardNumber: null or "" } => ("Invalid: Card number is required", false),
                     { CardNumber.Length: not 16 } => ("Invalid: Card number must be 16 digits", false),
@@ -72,8 +72,8 @@ public class PaymentValidator
                 }),
 
             DebitCardPayment debitCard =>
-                (paymentType = "Debit Card",
-                (message, isValid) = debitCard switch
+                ("Debit Card",
+                debitCard switch
                 {
                     { CardNumber: null or "" } => ("Invalid: Card number is required", false),
                     { CardNumber.Length: not 16 } => ("Invalid: Card number must be 16 digits", false),
@@ -85,8 +85,8 @@ public class PaymentValidator
                 }),
 
             PayPalPayment paypal =>
-                (paymentType = "PayPal",
-                (message, isValid) = paypal switch
+                ("PayPal",
+                paypal switch
                 {
                     { Email: null or "" } => ("Invalid: Email is required", false),
                     { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
@@ -95,8 +95,8 @@ public class PaymentValidator
                 }),
 
             BankTransferPayment bankTransfer =>
-                (paymentType = "Bank Transfer",
-                (message, isValid) = bankTransfer switch
+                ("Bank Transfer",
+                bankTransfer switch
                 {
                     { AccountNumber: null or "" } => ("Invalid: Account number is required", false),
                     { RoutingNumber: null or "" } => ("Invalid: Routing number is required", false),
@@ -105,8 +105,8 @@ public class PaymentValidator
                 }),
 
             CashPayment cash =>
-                (paymentType = "Cash",
-                (message, isValid) = cash switch
+                ("Cash",
+                cash switch
                 {
                     { Amount: <= 0 } => ("Invalid: Amount must be positive", false),
                     _ when cash.TenderedAmount < cash.Amount =>
