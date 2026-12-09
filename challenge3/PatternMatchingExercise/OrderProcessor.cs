@@ -45,6 +45,8 @@ public class OrderProcessor
     {
         List<Order> orders = GetSampleOrders();
 
+        ClassifyOrders(orders);
+
         foreach (Order order in orders)
         {
             // TODO: This type checking can be simplified with pattern matching!
@@ -77,6 +79,16 @@ public class OrderProcessor
                 $"${superFastOrder.Amount:F2} (Fee: ${CalculateSuperFastFee(superFastOrder):F2}, Delivery: {superFastOrder.DeliveryTime:g})",
 
             _ => $"Unknown order type for {order.OrderId}"
+        });
+    }
+
+    private void ClassifyOrders(List<Order> orders)
+    {
+        Console.WriteLine(orders switch
+        {
+            [] => "Order is empty",
+            [_] => "Single order",
+            [_, ..] => "Multiple orders"
         });
     }
 
